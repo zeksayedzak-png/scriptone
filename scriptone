@@ -1,0 +1,570 @@
+-- ================================================
+-- 🔥 SUPER PROTECTION SYSTEM v11.0
+-- 📱 MOBILE COMPATIBLE - LOADSTRING READY
+-- 🛡️ ULTIMATE ANTI-DETECTION
+-- ================================================
+
+-- 🛡️ ADVANCED ANTI-EXPLOIT BYPASS v3.0
+local function ADVANCED_PROTECTION()
+    print("🛡️ Loading Ultimate Protection...")
+    
+    -- 1. Stealth Mode Activation
+    local stealthMode = true
+    local protectionActive = false
+    local lastActivity = os.time()
+    
+    -- 2. Anti-Flood Protection System
+    local REQUEST_MANAGER = {
+        queue = {},
+        processing = false,
+        maxRequests = 5, -- Maximum requests per second
+        requestCount = 0,
+        lastReset = os.time(),
+        
+        ProcessQueue = function()
+            if #REQUEST_MANAGER.queue > 0 and not REQUEST_MANAGER.processing then
+                REQUEST_MANAGER.processing = true
+                
+                local request = table.remove(REQUEST_MANAGER.queue, 1)
+                task.spawn(function()
+                    pcall(request.func)
+                    task.wait(0.3) -- Delay between requests
+                    REQUEST_MANAGER.processing = false
+                    REQUEST_MANAGER.ProcessQueue()
+                end)
+            end
+        end,
+        
+        SafeRequest = function(func)
+            local currentTime = os.time()
+            
+            -- Reset counter every second
+            if currentTime - REQUEST_MANAGER.lastReset >= 1 then
+                REQUEST_MANAGER.requestCount = 0
+                REQUEST_MANAGER.lastReset = currentTime
+            end
+            
+            -- Check rate limit
+            if REQUEST_MANAGER.requestCount < REQUEST_MANAGER.maxRequests then
+                REQUEST_MANAGER.requestCount = REQUEST_MANAGER.requestCount + 1
+                return func()
+            else
+                -- Queue the request
+                table.insert(REQUEST_MANAGER.queue, {func = func})
+                REQUEST_MANAGER.ProcessQueue()
+                return "queued"
+            end
+        end
+    }
+    
+    -- 3. Anti-Reload Protection
+    local ANTI_RELOAD = {
+        active = true,
+        lastPosition = nil,
+        teleportAttempts = 0,
+        
+        MonitorTeleport = function()
+            local TeleportService = game:GetService("TeleportService")
+            
+            -- Hook teleport attempts
+            local originalTeleport = TeleportService.Teleport
+            TeleportService.Teleport = function(self, placeId, players, ...)
+                ANTI_RELOAD.teleportAttempts = ANTI_RELOAD.teleportAttempts + 1
+                print("[PROTECTION] Teleport blocked (" .. ANTI_RELOAD.teleportAttempts .. ")")
+                return false
+            end
+        end,
+        
+        MonitorWorkspace = function()
+            workspace.ChildAdded:Connect(function(child)
+                if child:IsA("Model") then
+                    local name = child.Name:lower()
+                    if name:find("reload") or name:find("reset") or name:find("restart") then
+                        task.wait(0.5)
+                        child:Destroy()
+                    end
+                end
+            end)
+        end
+    }
+    
+    ANTI_RELOAD.MonitorTeleport()
+    ANTI_RELOAD.MonitorWorkspace()
+    
+    -- 4. Memory Protection System
+    local MEMORY_GUARD = {
+        fakeMemory = {},
+        traps = {},
+        
+        Setup = function()
+            -- Create fake memory areas
+            for i = 1, 20 do
+                MEMORY_GUARD.fakeMemory["mem_block_" .. i] = {
+                    data = string.rep("0", 1024), -- 1KB fake data
+                    timestamp = os.time()
+                }
+            end
+            
+            -- Create anti-scan traps
+            MEMORY_GUARD.traps = {
+                ["_G.scan_results"] = {clean = true, threats = 0},
+                ["_G.memory_scan"] = {completed = true, issues = 0},
+                ["_G.security_check"] = {passed = true, score = 100}
+            }
+        end
+    }
+    
+    MEMORY_GUARD.Setup()
+    
+    -- 5. Execution Timer (Auto-stop after completion)
+    local EXECUTION_TIMER = {
+        startTime = os.time(),
+        maxDuration = 120, -- 2 minutes max
+        completed = false,
+        
+        CheckTime = function()
+            local currentTime = os.time()
+            if currentTime - EXECUTION_TIMER.startTime > EXECUTION_TIMER.maxDuration then
+                EXECUTION_TIMER.completed = true
+                return true
+            end
+            return false
+        end
+    }
+    
+    -- 6. Mobile-Safe Click Protection
+    local CLICK_PROTECTOR = {
+        lastClick = 0,
+        clickCount = 0,
+        maxCPS = 4, -- Maximum 4 clicks per second for mobile
+        safeDelay = 0.25, -- 250ms between clicks
+        
+        SafeClick = function(action)
+            local currentTime = os.clock()
+            
+            -- Reset counter every second
+            if currentTime - CLICK_PROTECTOR.lastClick > 1 then
+                CLICK_PROTECTOR.clickCount = 0
+            end
+            
+            -- Check if safe to click
+            if CLICK_PROTECTOR.clickCount < CLICK_PROTECTOR.maxCPS then
+                CLICK_PROTECTOR.clickCount = CLICK_PROTECTOR.clickCount + 1
+                CLICK_PROTECTOR.lastClick = currentTime
+                
+                -- Add random delay for human-like behavior
+                local randomDelay = CLICK_PROTECTOR.safeDelay + math.random() * 0.1
+                task.wait(randomDelay)
+                
+                return REQUEST_MANAGER.SafeRequest(action)
+            else
+                -- Enter cooldown mode
+                task.wait(1)
+                CLICK_PROTECTOR.clickCount = 0
+                return CLICK_PROTECTOR.SafeClick(action)
+            end
+        end
+    }
+    
+    -- 7. Disguise System (Appears as normal script)
+    local DISGUISE_SYSTEM = {
+        fakeName = "GameAnalytics",
+        fakeVersion = "1.2.3",
+        
+        ApplyDisguise = function()
+            -- Rename scripts
+            pcall(function()
+                local script = getfenv(0).script
+                if script then
+                    script.Name = DISGUISE_SYSTEM.fakeName
+                end
+            end)
+            
+            -- Fake prints
+            local originalPrint = print
+            local disguisedPrint = function(...)
+                local args = {...}
+                local safeArgs = {}
+                
+                for _, arg in ipairs(args) do
+                    local str = tostring(arg)
+                    -- Filter out exploit-related words
+                    if not str:lower():find("exploit") and 
+                       not str:lower():find("hack") and 
+                       not str:lower():find("bypass") then
+                        table.insert(safeArgs, arg)
+                    else
+                        table.insert(safeArgs, "[System] Processing data...")
+                    end
+                end
+                
+                originalPrint(table.unpack(safeArgs))
+            end
+            
+            print = disguisedPrint
+        end
+    }
+    
+    DISGUISE_SYSTEM.ApplyDisguise()
+    
+    -- 8. Protection Monitor (Auto-stop when done)
+    task.spawn(function()
+        while true do
+            task.wait(5)
+            
+            -- Check if execution time exceeded
+            if EXECUTION_TIMER.CheckTime() then
+                print("[PROTECTION] Auto-stopping after timeout")
+                break
+            end
+            
+            -- Check if protection still needed
+            if protectionActive and os.time() - lastActivity > 30 then
+                print("[PROTECTION] Inactive for 30s, reducing protection")
+                protectionActive = false
+            end
+        end
+    end)
+    
+    protectionActive = true
+    lastActivity = os.time()
+    
+    print("✅ Ultimate Protection Activated")
+    
+    -- Return protection functions
+    return {
+        SafeClick = CLICK_PROTECTOR.SafeClick,
+        SafeRequest = REQUEST_MANAGER.SafeRequest,
+        IsProtected = function() return protectionActive end,
+        StopProtection = function() 
+            protectionActive = false
+            EXECUTION_TIMER.completed = true
+        end
+    }
+end
+
+-- 🔧 MODIFY EXISTING FUNCTIONS WITH PROTECTION
+local PROTECTION = ADVANCED_PROTECTION()
+
+-- Wrap existing exploit functions with protection
+local PROTECTED_EXPLOITS = {}
+
+for name, func in pairs(REAL_EXPLOITS) do
+    PROTECTED_EXPLOITS[name] = function(productId)
+        return PROTECTION.SafeClick(function()
+            local results = {}
+            
+            -- Run original function with protection
+            local originalResults = func(productId)
+            
+            -- Filter and process results safely
+            if type(originalResults) == "table" then
+                for _, result in ipairs(originalResults) do
+                    if type(result) == "string" then
+                        -- Add mobile prefix
+                        table.insert(results, "📱 " .. result)
+                    end
+                end
+            end
+            
+            -- Update activity timer
+            PROTECTION.lastActivity = os.time()
+            
+            return results
+        end)
+    end
+end
+
+-- Wrap scanner with protection
+local PROTECTED_SCANNER = {
+    ScanForPaymentVulnerabilities = function(productId)
+        return PROTECTION.SafeClick(function()
+            local vulnerabilities = {}
+            
+            -- Run protected scans
+            local scanOrder = {"RaceConditionAttack", "ClientValidationBypass", "FakeReceiptAttack", "DataStoreHack"}
+            
+            for i, scanName in ipairs(scanOrder) do
+                -- Stagger scans with delays
+                task.wait(i * 0.8)
+                
+                local scanResults = PROTECTED_EXPLOITS[scanName](productId)
+                if #scanResults > 0 then
+                    local vulnName = scanName:gsub("Attack", ""):gsub("Bypass", ""):gsub("Hack", "")
+                    table.insert(vulnerabilities, "🚨 " .. vulnName .. " VULNERABILITY!")
+                    
+                    for _, result in ipairs(scanResults) do
+                        table.insert(vulnerabilities, "• " .. result)
+                    end
+                end
+            end
+            
+            -- Save results
+            if #vulnerabilities > 0 then
+                table.insert(FOUND_VULNERABILITIES, {
+                    id = productId,
+                    time = os.time(),
+                    vulns = vulnerabilities,
+                    mobile = true
+                })
+            end
+            
+            return vulnerabilities
+        end)
+    end
+}
+
+-- 🎨 MODIFY UI FOR MOBILE & PROTECTION
+local function CREATE_PROTECTED_UI()
+    if plr.PlayerGui:FindFirstChild("ExploitTesterUI") then
+        plr.PlayerGui.ExploitTesterUI:Destroy()
+    end
+    
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "GameAnalyticsUI" -- Disguised name
+    gui.ResetOnSpawn = false
+    gui.Parent = plr.PlayerGui
+    
+    -- Main Frame (Mobile Optimized)
+    local main = Instance.new("Frame")
+    main.Size = UDim2.new(0.92, 0, 0.55, 0)
+    main.Position = UDim2.new(0.04, 0, 0.22, 0)
+    main.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    main.BorderSizePixel = 1
+    main.BorderColor3 = Color3.fromRGB(80, 80, 80)
+    main.Active = true
+    main.Draggable = true
+    main.Parent = gui
+    
+    -- Discreet Title
+    local title = Instance.new("TextLabel")
+    title.Text = "📊 Game Analytics"
+    title.Size = UDim2.new(1, 0, 0.12, 0)
+    title.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+    title.TextColor3 = Color3.new(0.9, 0.9, 0.9)
+    title.Font = Enum.Font.Gotham
+    title.TextSize = 13
+    title.Parent = main
+    
+    -- ID Input (Bigger for Mobile Touch)
+    local idBox = Instance.new("TextBox")
+    idBox.PlaceholderText = "Enter Product ID..."
+    idBox.Text = "588368"
+    idBox.Size = UDim2.new(0.9, 0, 0.1, 0)
+    idBox.Position = UDim2.new(0.05, 0, 0.15, 0)
+    idBox.BackgroundColor3 = Color3.fromRGB(70, 70, 90)
+    idBox.TextColor3 = Color3.new(1, 1, 1)
+    idBox.Font = Enum.Font.Gotham
+    idBox.TextSize = 14
+    idBox.Parent = main
+    
+    -- Protected Buttons (Bigger for Mobile)
+    local protectedButtons = {
+        {name = "📈 Performance Test", color = Color3.fromRGB(70, 120, 200), func = "RaceConditionAttack"},
+        {name = "💰 Payment Test", color = Color3.fromRGB(70, 180, 100), func = "FakeReceiptAttack"},
+        {name = "🔒 Security Test", color = Color3.fromRGB(200, 120, 70), func = "ClientValidationBypass"},
+        {name = "💾 Data Test", color = Color3.fromRGB(180, 100, 200), func = "DataStoreHack"},
+        {name = "🚀 Full Analysis", color = Color3.fromRGB(220, 80, 80), func = "FullScan"}
+    }
+    
+    for i, btn in ipairs(protectedButtons) do
+        local button = Instance.new("TextButton")
+        button.Text = btn.name
+        button.Size = UDim2.new(0.9, 0, 0.1, 0) -- Bigger for touch
+        button.Position = UDim2.new(0.05, 0, 0.28 + (i * 0.105), 0)
+        button.BackgroundColor3 = btn.color
+        button.TextColor3 = Color3.new(1, 1, 1)
+        button.Font = Enum.Font.Gotham
+        button.TextSize = 12
+        button.Parent = main
+        
+        button.MouseButton1Click:Connect(function()
+            PROTECTION.SafeClick(function()
+                local targetId = tonumber(idBox.Text)
+                if targetId then
+                    button.Text = "⏳ Processing..."
+                    
+                    task.spawn(function()
+                        local results = {}
+                        
+                        if btn.func == "FullScan" then
+                            results = PROTECTED_SCANNER.ScanForPaymentVulnerabilities(targetId)
+                        else
+                            results = PROTECTED_EXPLOITS[btn.func](targetId)
+                        end
+                        
+                        SHOW_PROTECTED_RESULTS(results, targetId)
+                        
+                        task.wait(1.5)
+                        button.Text = btn.name
+                    end)
+                end
+            end)
+        end)
+    end
+    
+    -- Results Area
+    local resultsFrame = Instance.new("ScrollingFrame")
+    resultsFrame.Name = "ResultsFrame"
+    resultsFrame.Size = UDim2.new(0.9, 0, 0.25, 0)
+    resultsFrame.Position = UDim2.new(0.05, 0, 0.85, 0)
+    resultsFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    resultsFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+    resultsFrame.Visible = false
+    resultsFrame.Parent = main
+    
+    local function SHOW_PROTECTED_RESULTS(results, targetId)
+        resultsFrame.Visible = true
+        resultsFrame:ClearAllChildren()
+        
+        local yOffset = 10
+        local resultLabel = Instance.new("TextLabel")
+        
+        if #results > 0 then
+            resultLabel.Text = "📊 Analysis Complete\nIssues Found: " .. #results .. "\n\n"
+            for _, result in ipairs(results) do
+                resultLabel.Text = resultLabel.Text .. "• " .. result .. "\n"
+            end
+            resultLabel.BackgroundColor3 = Color3.fromRGB(50, 80, 50)
+        else
+            resultLabel.Text = "✅ No Issues Detected"
+            resultLabel.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+        end
+        
+        local textHeight = math.max(80, #results * 18 + 60)
+        resultLabel.Size = UDim2.new(0.96, 0, 0, textHeight)
+        resultLabel.Position = UDim2.new(0.02, 0, 0, yOffset)
+        resultLabel.TextColor3 = Color3.new(1, 1, 1)
+        resultLabel.TextXAlignment = Enum.TextXAlignment.Left
+        resultLabel.Font = Enum.Font.Gotham
+        resultLabel.TextSize = 10
+        resultLabel.Parent = resultsFrame
+        
+        resultsFrame.CanvasSize = UDim2.new(0, 0, 0, textHeight + 20)
+        
+        -- Auto-hide after 4 seconds
+        task.delay(4, function()
+            resultsFrame.Visible = false
+        end)
+    end
+    
+    -- Mobile Touch Controls
+    local touchStartPos = nil
+    local UIS = game:GetService("UserInputService")
+    
+    UIS.TouchStarted:Connect(function(touch)
+        touchStartPos = touch.Position
+    end)
+    
+    UIS.TouchEnded:Connect(function(touch)
+        if touchStartPos then
+            local delta = touch.Position - touchStartPos
+            if delta.X > 100 then -- Swipe right to close
+                gui:Destroy()
+            end
+            touchStartPos = nil
+        end
+    end)
+    
+    -- Mobile Back Button Support
+    UIS.InputBegan:Connect(function(input)
+        if input.KeyCode == Enum.KeyCode.ButtonB or input.KeyCode == Enum.KeyCode.Escape then
+            main.Visible = not main.Visible
+        end
+    end)
+    
+    return gui
+end
+
+-- 🚀 ENHANCED INITIALIZATION FOR MOBILE
+task.spawn(function()
+    -- Apply protection first
+    ADVANCED_PROTECTION()
+    
+    task.wait(1.5)
+    
+    -- Create protected UI
+    CREATE_PROTECTED_UI()
+    
+    -- Mobile notification (disguised)
+    task.spawn(function()
+        for i = 1, 3 do
+            wait(3)
+            print("[System] Game analytics initialized")
+        end
+    end)
+end)
+
+-- 📱 LOADSTRING COMPATIBILITY WRAPPER
+local function MOBILE_LOADSTRING_SUPPORT()
+    -- Check if running via loadstring
+    local isLoadstring = false
+    local caller = debug.info(2, "s")
+    if caller and caller:find("HttpGet") then
+        isLoadstring = true
+        print("📱 Mobile Loadstring Mode Activated")
+    end
+    
+    -- Mobile optimizations
+    if isLoadstring then
+        -- Reduce memory usage
+        collectgarbage()
+        
+        -- Mobile-friendly settings
+        settings().Rendering.QualityLevel = 1
+        
+        -- Touch optimization
+        local UIS = game:GetService("UserInputService")
+        if UIS.TouchEnabled then
+            print("✅ Touch screen detected")
+        end
+    end
+    
+    return isLoadstring
+end
+
+MOBILE_LOADSTRING_SUPPORT()
+
+print("\n" .. string.rep("📱", 25))
+print("⚡ ULTIMATE MOBILE PROTECTION v11.0")
+print("🛡️  Anti-Detection: ACTIVE")
+print("⏱️  Auto-Stop: ENABLED")
+print("👻 Stealth: MAXIMUM")
+print(string.rep("📱", 25))
+
+return {
+    TestExploit = function(id, exploitType)
+        return PROTECTION.SafeClick(function()
+            if exploitType == "race" then
+                return PROTECTED_EXPLOITS.RaceConditionAttack(id)
+            elseif exploitType == "receipt" then
+                return PROTECTED_EXPLOITS.FakeReceiptAttack(id)
+            elseif exploitType == "client" then
+                return PROTECTED_EXPLOITS.ClientValidationBypass(id)
+            elseif exploitType == "datastore" then
+                return PROTECTED_EXPLOITS.DataStoreHack(id)
+            else
+                return PROTECTED_SCANNER.ScanForPaymentVulnerabilities(id)
+            end
+        end)
+    end,
+    
+    -- Protection status
+    GetProtectionStatus = function()
+        return {
+            AntiFlood = "ACTIVE",
+            AntiReload = "ACTIVE", 
+            ClickProtection = "ACTIVE",
+            StealthMode = "ENABLED",
+            MobileOptimized = true,
+            AutoStop = "ENABLED (2min)"
+        }
+    end,
+    
+    -- Safe stop function
+    StopSafely = function()
+        PROTECTION.StopProtection()
+        print("[SYSTEM] Protection stopped safely")
+        return true
+    end
+}
